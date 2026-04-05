@@ -11,6 +11,7 @@ const server = http.createServer(function(request, response) {
 
   if (pathname === '/') return respondText(request, response);
   if (pathname === '/json') return respondJson(request, response);
+  if (pathname.match(/^\/echo/)) return respondEcho(request, response);
 
   respondNotFound(request, response);
 });
@@ -42,3 +43,19 @@ function respondNotFound(req, res) {
   res.writeHead(404, { 'Content-Type': 'text/plain' });
   res.end('Not Found');
 } 
+
+/**
+ * Responds with the input string in various formats
+ */
+function respondEcho(req, res) {
+  const urlObj = new URL(req.url, `http://${req.headers.host}`);
+  const input = urlObj.searchParams.get('input') || '';
+
+  res.setHeader('Content-Type', 'application/json');
+  res.end(JSON.stringify({
+    normal: input,
+    shout: input.toUpperCase(),
+    charCount: input.length,
+    backwards: input.split('').reverse().join(''),
+  }));
+}
