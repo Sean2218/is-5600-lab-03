@@ -1,23 +1,15 @@
-const http = require('http');
-const url = require('url');
+const express = require('express');
 
 const port = process.env.PORT || 3000;
 
-const server = http.createServer(function(request, response) {
-  const parsedUrl = url.parse(request.url, true);
-  const pathname = parsedUrl.pathname;
+const app = express();
 
-  console.log("url", pathname);
+app.get('/', respondText);
+app.get('/json', respondJson);
+app.get('/echo', respondEcho);
 
-  if (pathname === '/') return respondText(request, response);
-  if (pathname === '/json') return respondJson(request, response);
-  if (pathname.match(/^\/echo/)) return respondEcho(request, response);
-
-  respondNotFound(request, response);
-});
-
-server.listen(port, function() {
-  console.log(`Server is listening on port ${port}`);
+app.listen(port, () => {
+  console.log(`Listening on port ${port}`);
 });
 
 /**
@@ -32,8 +24,10 @@ function respondText(req, res) {
  * Responds with JSON
  */
 function respondJson(req, res) {
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify({ text: 'hi', numbers: [1, 2, 3] }));
+  res.json({
+    text: 'hi',
+    numbers: [1, 2, 3],
+  });
 }
 
 /**
@@ -48,14 +42,12 @@ function respondNotFound(req, res) {
  * Responds with the input string in various formats
  */
 function respondEcho(req, res) {
-  const urlObj = new URL(req.url, `http://${req.headers.host}`);
-  const input = urlObj.searchParams.get('input') || '';
+  const { input = '' } = req.query;
 
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify({
+  res.json({
     normal: input,
-    shout: input.toUpperCase(),
+    shouty: input.toUpperCase(),
     charCount: input.length,
     backwards: input.split('').reverse().join(''),
-  }));
+  });
 }
